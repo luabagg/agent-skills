@@ -181,7 +181,7 @@ async function discoverPiModels(providerId, provider) {
 async function discoverProvider(providerId, provider) {
   if (provider.discovery.kind === "openai-models") return discoverOpenAi(providerId, provider);
   if (provider.discovery.kind === "opencode-list-models") {
-    const output = execFileSync("opencode", ["models", provider.discovery.provider, "--verbose"], {
+    const output = execFileSync("opencode", ["api", "get", "/api/model"], {
       encoding: "utf8", timeout: 30000, maxBuffer: 8 * 1024 * 1024,
     });
     const models = parseOpenCodeModels(output, provider.discovery.provider);

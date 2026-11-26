@@ -298,7 +298,7 @@ Phases: **catalog** (always) → packages → extensions. Setup consumes the com
 
 Use Pi's native `/model` picker and thinking-level controls. The collection no longer installs a custom picker, Claude CLI provider, or Cursor bridge. Sign in directly with `/login` in Pi.
 
-Pi setup selects `openai-codex/gpt-6.1-sol` with medium thinking as the startup default. Sign in with `/login openai-codex` before making a model request. The five configured Pi packages remain enabled.
+Pi setup selects the newest `openai-codex` Sol model with medium thinking as the startup default. Sign in with `/login openai-codex` before making a model request. The five configured Pi packages remain enabled.
 
 For an existing installation, retire the old copied extensions before restarting Pi:
 

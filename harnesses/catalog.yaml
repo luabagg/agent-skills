@@ -59,13 +59,22 @@ selectors:
     exact: grok-4.6-fast
   openai-luna:
     provider: openai-codex
-    exact: gpt-6-luna
+    familyLatest:
+      family: gpt
+      suffix: -luna
+      versionScheme: numeric-dotted
   openai-sol:
     provider: openai-codex
-    exact: gpt-6.1-sol
+    familyLatest:
+      family: gpt
+      suffix: -sol
+      versionScheme: numeric-dotted
   openai-astra:
     provider: openai-codex
-    exact: gpt-6-astra
+    familyLatest:
+      family: gpt
+      suffix: -astra
+      versionScheme: numeric-dotted
 
 piScopes:
   default:

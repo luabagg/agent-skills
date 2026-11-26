@@ -22,6 +22,9 @@ import { parseJsonc } from "../scripts/lib/jsonc.mjs";
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const cliPath = resolve(repoRoot, "scripts/cli.mjs");
 const node = process.execPath;
+// Selectors resolve to the newest model in a family, so the expected IDs come from the committed lock.
+const lockedSelectors = JSON.parse(readFileSync(resolve(repoRoot, "harnesses/catalog.lock.json"), "utf8")).resolvedSelectors;
+const solModel = lockedSelectors["openai-sol"].modelId;
 
 function runCli(args, options = {}) {
   return spawnSync(node, [cliPath, ...args], {
@@ -233,7 +236,7 @@ test("Pi catalog apply preserves local providers and preferences and is idempote
     assert.deepEqual(next.packages, settings.packages);
     assert.equal(next.theme, settings.theme);
     assert.equal(next.defaultProvider, "openai-codex");
-    assert.equal(next.defaultModel, "gpt-6.1-sol");
+    assert.equal(next.defaultModel, solModel);
     assert.equal(next.defaultThinkingLevel, "medium");
     assert.ok(next.enabledModels.includes("personal/local-model"));
     assert.ok(next.enabledModels.includes("xai/grok-4.6"));
@@ -474,18 +477,18 @@ test("OpenCode setup applies model defaults without replacing local configuratio
     const content = readFileSync(configPath, "utf8");
     const config = parseJsonc(content);
     assert.match(content, /preserve local tool settings/);
-    assert.equal(config.model, "openai/gpt-6.1-sol");
+    assert.equal(config.model, `openai/${solModel}`);
     assert.equal(config.default_agent, "build");
-    assert.deepEqual(config.agents.build.model, { providerID: "openai", model: "gpt-6.1-sol", variant: "medium" });
+    assert.deepEqual(config.agents.build.model, { providerID: "openai", model: solModel, variant: "medium" });
     assert.equal(config.agents.plan.model.variant, "high");
-    assert.equal(config.agents.explore.model.model, "gpt-6-luna");
+    assert.equal(config.agents.explore.model.model, lockedSelectors["openai-luna"].modelId);
     assert.equal(config.agents.build.description, "my build agent");
     assert.deepEqual(config.agents.personal, { mode: "subagent" });
     assert.deepEqual(config.plugin, ["existing-plugin"]);
     assert.deepEqual(config.mcp, parseJsonc(initial).mcp);
     assert.deepEqual(config.instructions, ["personal.md", join(configDir, "agent-skills.md")]);
     assert.match(readFileSync(join(configDir, "agent-skills.md"), "utf8"), /Do not require design approval/);
-    assert.match(readFileSync(join(configDir, "agent", "advisor.md"), "utf8"), /model: openai\/gpt-6\.1-sol/);
+    assert.ok(readFileSync(join(configDir, "agent", "advisor.md"), "utf8").includes(`model: openai/${solModel}`));
 
     const entries = readdirSync(configDir).sort();
     const repeated = runCli(["setup", "opencode"], { env });

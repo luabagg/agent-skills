@@ -9,16 +9,21 @@ import { parseOpenCodeModels } from "../scripts/lib/model-discovery.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const model = {
-  id: "gpt-6.1-sol", providerID: "openai", name: "GPT-6.1 Sol",
-  capabilities: { reasoning: true, input: { text: true, image: true, pdf: true } },
+  id: "gpt-6.1-sol", providerID: "openai", type: "chat", name: "GPT-6.1 Sol",
+  capabilities: { input: ["text", "image", "pdf"] },
+  variants: [{ id: "high", settings: { reasoningEffort: "high" } }],
   limit: { context: 1050000, input: 922000, output: 128000 },
-  cost: { input: 3, output: 12, cache: { read: 0.3, write: 0 } },
+  cost: [{ input: 3, output: 12, cache: { read: 0.3, write: 0 } }],
   headers: { Authorization: "private-value-must-not-enter-catalog" },
 };
-const output = `openai/${model.id}\n${JSON.stringify(model, null, 2)}\n`;
+const newer = { ...model, id: "gpt-6.2-sol", name: "GPT-6.2 Sol", cost: [] };
+const other = { ...model, id: "other-9-sol", providerID: "other" };
+const output = JSON.stringify({ data: [model, newer, other] });
 
 test("OpenCode discovery keeps model capabilities and limits but omits request credentials", () => {
-  const discovered = parseOpenCodeModels(output.replaceAll("\n", "\r\n"), "openai");
+  const discovered = parseOpenCodeModels(output, "openai");
+  assert.deepEqual(Object.keys(discovered), ["gpt-6.1-sol", "gpt-6.2-sol"]);
+  assert.deepEqual(discovered["gpt-6.2-sol"].cost, { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 });
   assert.deepEqual(discovered[model.id], {
     name: "GPT-6.1 Sol", reasoning: true, input: ["text", "image"],
     contextWindow: 1050000, maxTokens: 128000,
@@ -27,9 +32,8 @@ test("OpenCode discovery keeps model capabilities and limits but omits request c
   assert.doesNotMatch(JSON.stringify(discovered), /Authorization|private-value|pdf/);
 });
 
-test("OpenCode discovery rejects empty output and model identity mismatches", () => {
-  assert.throws(() => parseOpenCodeModels("Provider not found", "openai"), /no models/);
-  assert.throws(() => parseOpenCodeModels(output.replace("openai/gpt-6.1-sol", "openai/wrong-model"), "openai"), /identity/);
+test("OpenCode discovery rejects a provider with no models", () => {
+  assert.throws(() => parseOpenCodeModels(output, "missing"), /no models/);
 });
 
 test("catalog refresh reuses unchanged optional providers but rejects changed providers without discovery", () => {
@@ -58,7 +62,7 @@ test("catalog refresh reuses unchanged optional providers but rejects changed pr
     assert.equal(refreshed.status, 0, `${refreshed.stdout}\n${refreshed.stderr}`);
     const next = JSON.parse(readFileSync(lockPath, "utf8"));
     assert.deepEqual(next.providers.xai.models, lock.providers.xai.models);
-    assert.equal(next.resolvedSelectors["openai-sol"].modelId, "gpt-6.1-sol");
+    assert.equal(next.resolvedSelectors["openai-sol"].modelId, "gpt-6.2-sol");
     assert.doesNotMatch(JSON.stringify(next), /private-value/);
 
     policy.providers.xai.modelDefaults.contextWindow = 192000;

@@ -1,136 +1,8 @@
 {
-  "policyDigest": "sha256:9ef0d12ec866302f2a05a0b8c89e4b681e1e00cf02cb43da847ea5eeb95f9e3a",
+  "policyDigest": "sha256:e60c98a21792b72f58211404625bb57d1c9479ce347744fd13f124d1a229a58d",
   "providers": {
     "openai-codex": {
       "models": {
-        "gpt-5.3-codex-spark": {
-          "contextWindow": 128000,
-          "cost": {
-            "cacheRead": 0,
-            "cacheWrite": 0,
-            "input": 0,
-            "output": 0
-          },
-          "input": [
-            "image",
-            "text"
-          ],
-          "maxTokens": 32000,
-          "name": "GPT-5.3 Codex Spark",
-          "reasoning": true
-        },
-        "gpt-5.4": {
-          "contextWindow": 1050000,
-          "cost": {
-            "cacheRead": 0,
-            "cacheWrite": 0,
-            "input": 0,
-            "output": 0
-          },
-          "input": [
-            "image",
-            "text"
-          ],
-          "maxTokens": 128000,
-          "name": "GPT-5.4",
-          "reasoning": true
-        },
-        "gpt-5.4-fast": {
-          "contextWindow": 1050000,
-          "cost": {
-            "cacheRead": 0,
-            "cacheWrite": 0,
-            "input": 0,
-            "output": 0
-          },
-          "input": [
-            "image",
-            "text"
-          ],
-          "maxTokens": 128000,
-          "name": "GPT-5.4 Fast",
-          "reasoning": true
-        },
-        "gpt-5.4-mini": {
-          "contextWindow": 400000,
-          "cost": {
-            "cacheRead": 0,
-            "cacheWrite": 0,
-            "input": 0,
-            "output": 0
-          },
-          "input": [
-            "image",
-            "text"
-          ],
-          "maxTokens": 128000,
-          "name": "GPT-5.4 mini",
-          "reasoning": true
-        },
-        "gpt-5.4-mini-fast": {
-          "contextWindow": 400000,
-          "cost": {
-            "cacheRead": 0,
-            "cacheWrite": 0,
-            "input": 0,
-            "output": 0
-          },
-          "input": [
-            "image",
-            "text"
-          ],
-          "maxTokens": 128000,
-          "name": "GPT-5.4 mini Fast",
-          "reasoning": true
-        },
-        "gpt-5.4-mini-flex": {
-          "contextWindow": 400000,
-          "cost": {
-            "cacheRead": 0,
-            "cacheWrite": 0,
-            "input": 0,
-            "output": 0
-          },
-          "input": [
-            "image",
-            "text"
-          ],
-          "maxTokens": 128000,
-          "name": "GPT-5.4 mini Flex",
-          "reasoning": true
-        },
-        "gpt-5.5": {
-          "contextWindow": 400000,
-          "cost": {
-            "cacheRead": 0,
-            "cacheWrite": 0,
-            "input": 0,
-            "output": 0
-          },
-          "input": [
-            "image",
-            "text"
-          ],
-          "maxTokens": 128000,
-          "name": "GPT-5.5",
-          "reasoning": true
-        },
-        "gpt-5.5-fast": {
-          "contextWindow": 400000,
-          "cost": {
-            "cacheRead": 0,
-            "cacheWrite": 0,
-            "input": 0,
-            "output": 0
-          },
-          "input": [
-            "image",
-            "text"
-          ],
-          "maxTokens": 128000,
-          "name": "GPT-5.5 Fast",
-          "reasoning": true
-        },
         "gpt-5.6-luna": {
           "contextWindow": 400000,
           "cost": {
@@ -228,7 +100,7 @@
           "reasoning": true
         },
         "gpt-6-astra": {
-          "contextWindow": 1050000,
+          "contextWindow": 400000,
           "cost": {
             "cacheRead": 0,
             "cacheWrite": 0,
@@ -244,7 +116,7 @@
           "reasoning": true
         },
         "gpt-6-astra-fast": {
-          "contextWindow": 1050000,
+          "contextWindow": 400000,
           "cost": {
             "cacheRead": 0,
             "cacheWrite": 0,
@@ -259,24 +131,8 @@
           "name": "GPT-6 Astra Fast",
           "reasoning": true
         },
-        "gpt-6-astra-ultrafast": {
-          "contextWindow": 1050000,
-          "cost": {
-            "cacheRead": 0,
-            "cacheWrite": 0,
-            "input": 0,
-            "output": 0
-          },
-          "input": [
-            "image",
-            "text"
-          ],
-          "maxTokens": 128000,
-          "name": "GPT-6 Astra Ultrafast",
-          "reasoning": true
-        },
         "gpt-6-luna": {
-          "contextWindow": 1050000,
+          "contextWindow": 400000,
           "cost": {
             "cacheRead": 0,
             "cacheWrite": 0,
@@ -292,7 +148,7 @@
           "reasoning": true
         },
         "gpt-6-luna-fast": {
-          "contextWindow": 1050000,
+          "contextWindow": 400000,
           "cost": {
             "cacheRead": 0,
             "cacheWrite": 0,
@@ -308,7 +164,7 @@
           "reasoning": true
         },
         "gpt-6-sol": {
-          "contextWindow": 1050000,
+          "contextWindow": 400000,
           "cost": {
             "cacheRead": 0,
             "cacheWrite": 0,
@@ -324,7 +180,7 @@
           "reasoning": true
         },
         "gpt-6-sol-fast": {
-          "contextWindow": 1050000,
+          "contextWindow": 400000,
           "cost": {
             "cacheRead": 0,
             "cacheWrite": 0,
@@ -340,7 +196,7 @@
           "reasoning": true
         },
         "gpt-6.1-sol": {
-          "contextWindow": 1050000,
+          "contextWindow": 628000,
           "cost": {
             "cacheRead": 0,
             "cacheWrite": 0,
@@ -356,7 +212,7 @@
           "reasoning": true
         },
         "gpt-6.1-sol-fast": {
-          "contextWindow": 1050000,
+          "contextWindow": 628000,
           "cost": {
             "cacheRead": 0,
             "cacheWrite": 0,
@@ -371,8 +227,8 @@
           "name": "GPT-6.1 Sol Fast",
           "reasoning": true
         },
-        "gpt-6.1-sol-ultrafast": {
-          "contextWindow": 1050000,
+        "gpt-6.1-terra": {
+          "contextWindow": 628000,
           "cost": {
             "cacheRead": 0,
             "cacheWrite": 0,
@@ -384,12 +240,92 @@
             "text"
           ],
           "maxTokens": 128000,
-          "name": "GPT-6.1 Sol Ultrafast",
+          "name": "GPT-6.1 Terra",
+          "reasoning": true
+        },
+        "gpt-6.1-terra-fast": {
+          "contextWindow": 628000,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0
+          },
+          "input": [
+            "image",
+            "text"
+          ],
+          "maxTokens": 128000,
+          "name": "GPT-6.1 Terra Fast",
+          "reasoning": true
+        },
+        "gpt-6.2-astra": {
+          "contextWindow": 400000,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0
+          },
+          "input": [
+            "image",
+            "text"
+          ],
+          "maxTokens": 128000,
+          "name": "GPT-6.2 Astra",
+          "reasoning": true
+        },
+        "gpt-6.2-astra-fast": {
+          "contextWindow": 400000,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0
+          },
+          "input": [
+            "image",
+            "text"
+          ],
+          "maxTokens": 128000,
+          "name": "GPT-6.2 Astra Fast",
+          "reasoning": true
+        },
+        "gpt-6.2-sol": {
+          "contextWindow": 628000,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0
+          },
+          "input": [
+            "image",
+            "text"
+          ],
+          "maxTokens": 128000,
+          "name": "GPT-6.2 Sol",
+          "reasoning": true
+        },
+        "gpt-6.2-sol-fast": {
+          "contextWindow": 628000,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0
+          },
+          "input": [
+            "image",
+            "text"
+          ],
+          "maxTokens": 128000,
+          "name": "GPT-6.2 Sol Fast",
           "reasoning": true
         }
       },
       "policyDigest": "sha256:bb1e3704ac62fe5696b83dbb7cf9ed72a788442540489b0b407136e52efbd08c",
-      "snapshotDigest": "sha256:2dce1cbe014d320afa7c7aa1fc88c02749972ba9ad9929c713a5f3bb47b42b4b"
+      "snapshotDigest": "sha256:dcd0ef8ddb666a43d84ac912e5e4e1cd491eab40ae5257734a279e23bd619a74"
     },
     "xai": {
       "models": {
@@ -432,18 +368,18 @@
   },
   "resolvedSelectors": {
     "openai-astra": {
-      "mode": "exact",
-      "modelId": "gpt-6-astra",
+      "mode": "familyLatest",
+      "modelId": "gpt-6.2-astra",
       "provider": "openai-codex"
     },
     "openai-luna": {
-      "mode": "exact",
+      "mode": "familyLatest",
       "modelId": "gpt-6-luna",
       "provider": "openai-codex"
     },
     "openai-sol": {
-      "mode": "exact",
-      "modelId": "gpt-6.1-sol",
+      "mode": "familyLatest",
+      "modelId": "gpt-6.2-sol",
       "provider": "openai-codex"
     },
     "xai-chat": {

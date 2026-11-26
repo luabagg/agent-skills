@@ -49,14 +49,14 @@ Agentfolio does not implement model semantics. It plans `pi:configure` or `pi-ca
 ## Policy and lock rules
 
 - Exact selectors never fall forward to another model ID.
-- `familyLatest` selection is allowed only when explicitly declared.
+- `familyLatest` selection is allowed only when explicitly declared. The OpenAI selectors use it, so `models refresh` moves them to the newest version in each family.
 - Fallback metadata may complete only the same model ID.
 - Refresh keeps a provider's committed snapshot when discovery fails and policy is unchanged.
 - Provider-policy digests allow an unchanged optional provider to keep its snapshot while another provider changes.
 - Changed provider policy plus failed discovery does not bless stale metadata. Legacy locks without provider-policy digests require unchanged whole-policy digests for fallback.
 - Generated files omit credentials, timestamps, and machine-local cache paths.
 
-OpenAI discovery reads model metadata from the authenticated OpenCode CLI. Only model names, capabilities, limits, and prices enter the lock. Provider headers, options, and credentials are excluded. Pi uses its own native authentication even when OpenCode supplied the catalog metadata.
+OpenAI discovery reads model metadata from the authenticated OpenCode CLI (`opencode api get /api/model`). Only model names, capabilities, limits, and prices enter the lock. Provider headers, options, and credentials are excluded. Pi uses its own native authentication even when OpenCode supplied the catalog metadata.
 
 ## OpenCode roles
 
