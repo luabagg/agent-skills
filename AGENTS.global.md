@@ -13,6 +13,22 @@
 - Use those workflows when the task's complexity or risk warrants them, or when the user requests them.
 - Use relevant installed skills when they help. Keep implementation size simple without reducing the requested scope.
 
+## Code Style
+
+- Follow the repository's own conventions first. Apply these defaults where it has none.
+- Keep logic in one function unless a part is composable or reused.
+- Do not extract single-use helpers preemptively. Inline the logic at the call site unless the helper is reused, hides a genuinely complex boundary, or has a clear independent name that improves the caller.
+- When a function has several validation branches, keep the main function on the happy path and move the details into small named helpers below it. Extract only when the helper names a real concept.
+- Before adding complexity for a speculative or vanishingly unlikely race or security edge case, explain the concrete failure mode, likelihood, and complexity cost to the user and get their buy-in. Do not silently expand scope for theoretical robustness.
+- Validate unknown values once at the boundary that owns them. Pass typed values inward. Do not revalidate values a schema, constructor, or internal type already guarantees.
+- Avoid `try`/`catch` where possible. Avoid `any`. Rely on type inference unless an export or clarity needs an annotation.
+- Inline a value that is used only once. Avoid unnecessary destructuring; dot access keeps context.
+- Prefer `const` over `let`. Use ternaries or early returns instead of reassignment, and early returns instead of `else`.
+- Prefer functional array methods over loops when they read clearly. Use type guards on `filter` to keep inference.
+- Do not alias imports or use star imports unless names genuinely collide.
+- Comment non-obvious constraints and surprising behavior, not obvious assignments or control flow.
+- In tests, avoid mocks where possible and exercise the real implementation. Do not duplicate production logic in tests.
+
 ## Context and Verification
 
 - Gather the files, examples, documentation, and errors needed for the task. Keep durable project knowledge in plain text.
