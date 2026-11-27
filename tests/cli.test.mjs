@@ -462,7 +462,8 @@ test("OpenCode setup applies model defaults without replacing local configuratio
   "mcp": { "servers": { "local": { "type": "local", "command": ["local-tool"] } } },
   "plugin": ["existing-plugin"],
   "instructions": ["personal.md"],
-  "agents": { "build": { "description": "my build agent" }, "personal": { "mode": "subagent" } },
+  "model": "openai/pinned-model",
+  "agents": { "build": { "description": "my build agent", "model": "openai/pinned-model" }, "personal": { "mode": "subagent" } },
 }\n`;
   writeFileSync(configPath, initial);
   const env = { HOME: home };
@@ -477,12 +478,12 @@ test("OpenCode setup applies model defaults without replacing local configuratio
     const content = readFileSync(configPath, "utf8");
     const config = parseJsonc(content);
     assert.match(content, /preserve local tool settings/);
-    assert.equal(config.model, `openai/${solModel}`);
+    // Build and Plan stay unpinned so OpenCode starts on the last used model.
+    assert.equal(config.model, undefined);
     assert.equal(config.default_agent, "build");
-    assert.deepEqual(config.agents.build.model, { providerID: "openai", model: solModel, variant: "medium" });
-    assert.equal(config.agents.plan.model.variant, "high");
+    assert.deepEqual(config.agents.build, { description: "my build agent" });
+    assert.equal(config.agents.plan, undefined);
     assert.equal(config.agents.explore.model.model, lockedSelectors["openai-luna"].modelId);
-    assert.equal(config.agents.build.description, "my build agent");
     assert.deepEqual(config.agents.personal, { mode: "subagent" });
     assert.deepEqual(config.plugin, ["existing-plugin"]);
     assert.deepEqual(config.mcp, parseJsonc(initial).mcp);

@@ -68,7 +68,7 @@ model: {{catalogRole:advisor}}
 
 `opencodeRoles` maps roles to selectors. The OpenCode collection action renders concrete provider/model IDs from the committed lock.
 
-The `primary` and `explore` roles also supply native agent defaults in `harnesses/opencode.json`. Setup applies Build at medium effort, Plan at high effort, and Explore at low effort. Coder and Advisor use their template effort settings. Existing agent settings are preserved except for these managed model selections.
+`harnesses/opencode.json` leaves the root model and the Build and Plan agents unpinned, so OpenCode starts new sessions on the last used model. Setup removes any existing pin on them. The `explore` role still pins Explore at low effort. Coder and Advisor use their template effort settings. Existing agent settings are preserved except for these managed model selections.
 
 Pi's `settings.defaultSelector` chooses its default provider and model from the same lock. `settings.defaultThinkingLevel` selects the startup effort. Scope and default settings apply through both `pi` and `pi-catalog`.
 

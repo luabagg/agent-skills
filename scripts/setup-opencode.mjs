@@ -76,7 +76,8 @@ function validateManifest(value) {
   }
 
   if (value.defaults) {
-    for (const role of [value.defaults.modelRole, ...Object.values(value.defaults.agents ?? {}).map((agent) => agent.modelRole)]) {
+    const roles = [value.defaults.modelRole, ...Object.values(value.defaults.agents ?? {}).map((agent) => agent.modelRole)];
+    for (const role of roles.filter(Boolean)) {
       if (!catalog.opencodeRoles?.[role]) throw new Error(`OpenCode defaults reference unknown modelRole ${role}.`);
     }
     if (!["build", "plan"].includes(value.defaults.defaultAgent)) {
@@ -179,10 +180,15 @@ function nextConfig(currentConfig, selectedPlugins) {
   const next = { ...currentConfig, $schema: currentConfig.$schema ?? "https://opencode.ai/config.json" };
   const defaults = manifest.defaults;
   if (defaults) {
-    next.model = resolvedRoleModel(defaults.modelRole);
+    // A default or agent without a modelRole is left unpinned, so OpenCode starts on the last used model.
+    next.model = defaults.modelRole ? resolvedRoleModel(defaults.modelRole) : undefined;
     next.default_agent = defaults.defaultAgent;
     next.agents = { ...(currentConfig.agents ?? {}) };
     for (const [name, agent] of Object.entries(defaults.agents ?? {})) {
+      if (!agent.modelRole) {
+        if (next.agents[name]) next.agents[name] = { ...next.agents[name], model: undefined };
+        continue;
+      }
       const [providerID, ...model] = resolvedRoleModel(agent.modelRole).split("/");
       next.agents[name] = {
         ...(next.agents[name] ?? {}),
@@ -303,7 +309,7 @@ for (const key of ["$schema", "model", "default_agent", "instructions", "plugin"
   }
 }
 for (const name of Object.keys(manifest.defaults?.agents ?? {})) {
-  if (JSON.stringify(updatedConfig.agents[name].model) !== JSON.stringify(currentConfig.agents?.[name]?.model)) {
+  if (JSON.stringify(updatedConfig.agents[name]?.model) !== JSON.stringify(currentConfig.agents?.[name]?.model)) {
     nextContent = setJsoncValue(nextContent, ["agents", name, "model"], updatedConfig.agents[name].model, configPath);
   }
 }

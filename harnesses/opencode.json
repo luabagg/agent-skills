@@ -9,11 +9,10 @@
   },
   "instructionsFile": "AGENTS.global.md",
   "defaults": {
-    "modelRole": "primary",
     "defaultAgent": "build",
     "agents": {
-      "build": { "modelRole": "primary", "variant": "medium" },
-      "plan": { "modelRole": "primary", "variant": "high" },
+      "build": {},
+      "plan": {},
       "explore": { "modelRole": "explore", "variant": "low" }
     }
   },
