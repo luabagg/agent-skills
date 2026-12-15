@@ -51,7 +51,7 @@ These are the signs of two jobs:
 - One job has a risk or a cost the other does not have, such as an email sent, money charged, or an account changed.
 - A parameter serves only one field of the result. `loadAvailityClaimStatusPollingCounts(name, since)` returned `{ openNow, cappedSince }`, and only `cappedSince` used `since`. Split it into one count per question.
 - A decision and its writes sit in one function.
-- A function named as a read also writes. `loadReconsiderationResult` inserted a record when the result said "submitted". Its caller was a poll, so the record depended on a browser tab staying open.
+- A function named as a read also writes. `loadReconsiderationResult` inserted a record, and its caller was a browser poll.
 
 Split the jobs into units with their own names. Connect them with a call or an event that a reader of the first unit can see. Make the decision a pure function: it takes typed values and returns the outcome. The caller does the writes.
 
@@ -95,43 +95,35 @@ export const deleteExpiredExportsTask = inngest.createFunction(
 
 ## Components and effects
 
-- A component that renders several titled sections becomes one function per section, in the same file. Name each function after the title on screen. The parent then reads as the list of its sections, plus the state it owns.
-- An effect starts work and stops it. A loop, a wait, or a chain of awaits becomes a named async function below the component. It takes its inputs and an `AbortSignal`, and returns the outcome. The effect acts on that outcome.
-- Call a server action or a query directly. Do not wrap it in a function that only catches and logs.
+- A component with several titled sections becomes one function per section, in the same file. Name each after its title on screen.
+- An effect starts work and stops it. A loop or a chain of awaits becomes a named async function below the component. It takes an `AbortSignal` and returns the outcome.
+- Call a server action directly. Do not wrap it in a function that only catches and logs.
 
 ```tsx
-// Wrong: the loop, the timer, and the stop flag all live inside the effect.
+// Wrong: the loop, its timer, and its stop flag live inside the effect.
 useEffect(() => {
   let stopped = false
   async function askUntilEnded() {
-    while (Date.now() < stopAt) {
+    while (!stopped && (await isBeingFiled(id))) {
       await sleep(ASK_EVERY_MS)
-      if (stopped) return
-      const beingFiled = await isBeingFiled(slug, id)
-      if (stopped) return
-      if (!beingFiled) {
-        router.refresh()
-        return
-      }
     }
+    if (!stopped) router.refresh()
   }
   void askUntilEnded()
   return () => {
     stopped = true
   }
-}, [router, slug, id, stopAt])
+}, [router, id])
 
 // Right: the effect starts the wait, acts on its outcome, and stops it.
 useEffect(() => {
   const unmounted = new AbortController()
-  void waitUntilFilingEnds(slug, id, stopAt, unmounted.signal).then((ended) => {
+  void waitUntilFilingEnds(id, unmounted.signal).then((ended) => {
     if (ended) router.refresh()
   })
   return () => unmounted.abort()
-}, [router, slug, id, stopAt])
+}, [router, id])
 ```
-
-Check: read the effect alone. It should say what starts, what happens when it ends, and what stops it.
 
 ## Loops: split by stage, not by field
 
@@ -226,29 +218,23 @@ Check: read the call site. If the caller needs a comment to know what a value of
 
 ## Data across a boundary
 
-A screen that reads another system's tables, or a tab that must stay open for a record to exist, puts the answer in a place the reader does not expect.
+Keep each fact where a reader will look for it. A screen reads its own module's tables. The server writes a record whether or not a browser tab is open.
 
-- Before you add a table, a job, or an event, read what both sides already store. The other system may already hold the record.
-- A screen reads its own module's tables. When another system owns a fact, one background job copies it into your row. Every screen reads the row.
-- A background job records an outcome. The request of the person watching does not. A closed tab must not lose the record.
-- While waiting for one fact to change, ask for that one fact. Reload the rest once, when it changes. A timer that reloads a route reruns every query on it.
-- Pass a client component each field by name. A spread also sends the fields its props type does not list, such as a raw result only an admin may see.
+- Before you add a table, a job, or an event, read what both systems already store.
+- When another system owns a fact, one background job copies it into your row. Every screen reads the row.
+- A background job records an outcome. The request of the person watching does not.
+- While waiting for one fact to change, ask for that fact only. Reload the rest once, when it changes.
+- Pass a client component each field by name. A spread also sends fields its props type does not list.
 
 ```tsx
 // Wrong: every field of the row reaches the browser, listed in Props or not.
 <Drawer filing={{ ...filing, requestedAtIso }} />
 
 // Right: the page names what it sends.
-<Drawer
-  filing={{
-    status: filing.status,
-    ticketNumber: filing.ticketNumber,
-    requestedAtIso,
-  }}
-/>
+<Drawer filing={{ status: filing.status, requestedAtIso }} />
 ```
 
-Check: close the tab in the middle of the flow. If a record goes missing, a request is doing a job's work.
+Check: close the tab mid-flow. A record that goes missing was written by a request, not a job.
 
 ## Files and folders
 
@@ -271,7 +257,6 @@ Check: close the tab in the middle of the flow. If a record goes missing, a requ
 | "The poll already knows when the request ended" | Only while the tab is open. A background job records the outcome either way. |
 | "Refreshing the route is one line" | It reruns every query on the route, each time the timer fires. |
 | "The props type does not list that field" | A spread sends it anyway. The type checks names, not what is serialized. |
-| "Their table already has the row" | Then one job copies it. A screen that reads their table breaks when they change it. |
 
 ## Red flags
 
@@ -288,7 +273,6 @@ Check: close the tab in the middle of the flow. If a record goes missing, a requ
 - A write type whose optional fields can all be set, when the domain allows only one.
 - A parameter that only one field of the result uses.
 - An `async function` declared inside `useEffect`.
-- A component whose render holds two or more titled sections.
 - A function named `load`, `get`, or `find` that inserts or updates.
 - A record that only exists if a dialog or a tab stays open.
 - A timer that reloads a route or refetches a whole page.
