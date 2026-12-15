@@ -1,7 +1,7 @@
 ---
 name: cognitive-refactor
 description: >
-  Use when restructuring code so a reader can follow it: a complexity threshold fails, a function is long, nested, or full of else-if branches, a flag parameter or a constant parameter clutters a call, a function or task does two jobs, a result is a sentinel or a bag of answers, or files mix unrelated flows.
+  Use when restructuring code so a reader can follow it: a complexity threshold fails, a function is long, nested, or full of else-if branches, a flag parameter or a constant parameter clutters a call, a function or task does two jobs, a result is a sentinel or a bag of answers, files mix unrelated flows, a React component or effect is hard to follow, a read also writes, a screen reads another system's data, or a poll reloads more than the fact it waits for.
 ---
 
 # Cognitive Refactor
@@ -51,6 +51,7 @@ These are the signs of two jobs:
 - One job has a risk or a cost the other does not have, such as an email sent, money charged, or an account changed.
 - A parameter serves only one field of the result. `loadAvailityClaimStatusPollingCounts(name, since)` returned `{ openNow, cappedSince }`, and only `cappedSince` used `since`. Split it into one count per question.
 - A decision and its writes sit in one function.
+- A function named as a read also writes. `loadReconsiderationResult` inserted a record when the result said "submitted". Its caller was a poll, so the record depended on a browser tab staying open.
 
 Split the jobs into units with their own names. Connect them with a call or an event that a reader of the first unit can see. Make the decision a pure function: it takes typed values and returns the outcome. The caller does the writes.
 
@@ -91,6 +92,46 @@ export const deleteExpiredExportsTask = inngest.createFunction(
 - Do not extract when the name only repeats the code, or when the caller must open the helper to know what it returns.
 - Do not merge two similar blocks into one helper until they share a rule, not only lines.
 - A function over about 40 lines, or nested past two levels, is a signal to look for a step to extract. It is not a limit.
+
+## Components and effects
+
+- A component that renders several titled sections becomes one function per section, in the same file. Name each function after the title on screen. The parent then reads as the list of its sections, plus the state it owns.
+- An effect starts work and stops it. A loop, a wait, or a chain of awaits becomes a named async function below the component. It takes its inputs and an `AbortSignal`, and returns the outcome. The effect acts on that outcome.
+- Call a server action or a query directly. Do not wrap it in a function that only catches and logs.
+
+```tsx
+// Wrong: the loop, the timer, and the stop flag all live inside the effect.
+useEffect(() => {
+  let stopped = false
+  async function askUntilEnded() {
+    while (Date.now() < stopAt) {
+      await sleep(ASK_EVERY_MS)
+      if (stopped) return
+      const beingFiled = await isBeingFiled(slug, id)
+      if (stopped) return
+      if (!beingFiled) {
+        router.refresh()
+        return
+      }
+    }
+  }
+  void askUntilEnded()
+  return () => {
+    stopped = true
+  }
+}, [router, slug, id, stopAt])
+
+// Right: the effect starts the wait, acts on its outcome, and stops it.
+useEffect(() => {
+  const unmounted = new AbortController()
+  void waitUntilFilingEnds(slug, id, stopAt, unmounted.signal).then((ended) => {
+    if (ended) router.refresh()
+  })
+  return () => unmounted.abort()
+}, [router, slug, id, stopAt])
+```
+
+Check: read the effect alone. It should say what starts, what happens when it ends, and what stops it.
 
 ## Loops: split by stage, not by field
 
@@ -183,6 +224,32 @@ function decideCignaWatchlistItemExpiry(...): CignaWatchlistItemExpiryDecision
 
 Check: read the call site. If the caller needs a comment to know what a value of the result means, the contract is still a sentinel.
 
+## Data across a boundary
+
+A screen that reads another system's tables, or a tab that must stay open for a record to exist, puts the answer in a place the reader does not expect.
+
+- Before you add a table, a job, or an event, read what both sides already store. The other system may already hold the record.
+- A screen reads its own module's tables. When another system owns a fact, one background job copies it into your row. Every screen reads the row.
+- A background job records an outcome. The request of the person watching does not. A closed tab must not lose the record.
+- While waiting for one fact to change, ask for that one fact. Reload the rest once, when it changes. A timer that reloads a route reruns every query on it.
+- Pass a client component each field by name. A spread also sends the fields its props type does not list, such as a raw result only an admin may see.
+
+```tsx
+// Wrong: every field of the row reaches the browser, listed in Props or not.
+<Drawer filing={{ ...filing, requestedAtIso }} />
+
+// Right: the page names what it sends.
+<Drawer
+  filing={{
+    status: filing.status,
+    ticketNumber: filing.ticketNumber,
+    requestedAtIso,
+  }}
+/>
+```
+
+Check: close the tab in the middle of the flow. If a record goes missing, a request is doing a job's work.
+
 ## Files and folders
 
 - A file holds one flow or one concept. The flow's private helpers stay in its file.
@@ -201,6 +268,10 @@ Check: read the call site. If the caller needs a comment to know what a value of
 | "The else makes both branches explicit" | A branch that returns already ends. The `else` only adds a level. |
 | "Keeping both jobs in one task avoids a second schedule" | The reader of the first job does not know the second one runs. |
 | "The parameter keeps it flexible for later" | It models a choice nobody makes. Add it when the second case is real. |
+| "The poll already knows when the request ended" | Only while the tab is open. A background job records the outcome either way. |
+| "Refreshing the route is one line" | It reruns every query on the route, each time the timer fires. |
+| "The props type does not list that field" | A spread sends it anyway. The type checks names, not what is serialized. |
+| "Their table already has the row" | Then one job copies it. A screen that reads their table breaks when they change it. |
 
 ## Red flags
 
@@ -216,5 +287,12 @@ Check: read the call site. If the caller needs a comment to know what a value of
 - A boolean parameter.
 - A write type whose optional fields can all be set, when the domain allows only one.
 - A parameter that only one field of the result uses.
+- An `async function` declared inside `useEffect`.
+- A component whose render holds two or more titled sections.
+- A function named `load`, `get`, or `find` that inserts or updates.
+- A record that only exists if a dialog or a tab stays open.
+- A timer that reloads a route or refetches a whole page.
+- A spread into the props of a client component.
+- A render path that queries another system's table.
 
 For names, use `code-naming`. For comments on the result, use `code-comments`.
