@@ -11,6 +11,7 @@
 - Use a short plan for substantial work. Make small, reversible edits directly.
 - Do not require design approval, TDD, delegation, reviews, or branch-finishing ceremonies for every task.
 - Use those workflows when the task's complexity or risk warrants them, or when the user requests them.
+- Use subagents only when a task is big enough to split into independent parts, such as separate research questions, searches across unrelated areas, or edits to disjoint files. Run those parts in parallel and give each subagent the full context it needs. Do everything else in the main session.
 - Use relevant installed skills when they help. Keep implementation size simple without reducing the requested scope.
 
 ## Code Style
